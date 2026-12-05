@@ -1,0 +1,69 @@
+LogiTrack MySQL evidence - generated 2026-12-04 19:02:45
+Server version:
++---------+
+| version |
++---------+
+| 8.0.37  |
++---------+
+
+Database object checks
++------------------------+
+| Tables_in_logistics_db |
++------------------------+
+| customer               |
+| driver                 |
+| hub                    |
+| shipment               |
+| tracking_event         |
++------------------------+
++----------------+------------+
+| table_name     | rows_count |
++----------------+------------+
+| customer       |          2 |
+| driver         |          2 |
+| hub            |          2 |
+| shipment       |          2 |
+| tracking_event |          4 |
++----------------+------------+
+
+Foreign keys
++----------------+---------------+----------------------+-----------------------+------------------------+
+| TABLE_NAME     | COLUMN_NAME   | CONSTRAINT_NAME      | REFERENCED_TABLE_NAME | REFERENCED_COLUMN_NAME |
++----------------+---------------+----------------------+-----------------------+------------------------+
+| driver         | hub_id        | fk_driver_hub        | hub                   | hub_id                 |
+| shipment       | customer_id   | fk_shipment_customer | customer              | customer_id            |
+| shipment       | driver_id     | fk_shipment_driver   | driver                | driver_id              |
+| shipment       | origin_hub_id | fk_shipment_hub      | hub                   | hub_id                 |
+| tracking_event | hub_id        | fk_event_hub         | hub                   | hub_id                 |
+| tracking_event | shipment_id   | fk_event_shipment    | shipment              | shipment_id            |
++----------------+---------------+----------------------+-----------------------+------------------------+
+
+Joined shipment view
++-----------------+--------------+----------------------+-----------------------+------------------+-----------------+--------------+------------------------+--------+----------+--------+
+| tracking_number | customer     | driver               | origin_hub            | destination_city | shipment_status | created_date | expected_delivery_date | weight | service  | pieces |
++-----------------+--------------+----------------------+-----------------------+------------------+-----------------+--------------+------------------------+--------+----------+--------+
+| TRK1001         | Asha Traders | Manoj Singh (DRV001) | Bengaluru Central Hub | Chennai          | IN_TRANSIT      | 2026-11-30   | 2026-12-06             |  12.50 | EXPRESS  |      3 |
+| TRK1002         | Ravi Kumar   | NULL                 | Bengaluru Central Hub | Mumbai           | REGISTERED      | 2026-12-04   | 2026-12-11             |   3.20 | STANDARD |      1 |
++-----------------+--------------+----------------------+-----------------------+------------------+-----------------+--------------+------------------------+--------+----------+--------+
+
+Timeline for TRK1001
++----------+-----------------+----------------------------+--------------+-----------------------+------------------------+------------+--------+
+| event_id | tracking_number | event_date_time            | event_status | hub_name              | remarks                | updated_by | edited |
++----------+-----------------+----------------------------+--------------+-----------------------+------------------------+------------+--------+
+|        1 | TRK1001         | 2026-11-30 19:02:21.000000 | REGISTERED   | Bengaluru Central Hub | Shipment registered    | dispatch1  |      0 |
+|        2 | TRK1001         | 2026-12-01 19:02:21.000000 | PICKED_UP    | Bengaluru Central Hub | Picked up by driver    | hub1       |      0 |
+|        3 | TRK1001         | 2026-12-02 19:02:21.000000 | IN_TRANSIT   | NULL                  | Departed Bengaluru hub | hub1       |      0 |
++----------+-----------------+----------------------------+--------------+-----------------------+------------------------+------------+--------+
+
+Dashboard counts
++-----------------+-------+
+| shipment_status | total |
++-----------------+-------+
+| IN_TRANSIT      |     1 |
+| REGISTERED      |     1 |
++-----------------+-------+
++---------+
+| overdue |
++---------+
+|       0 |
++---------+

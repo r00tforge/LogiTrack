@@ -1,0 +1,4 @@
+package com.logistics.repository;
+import com.logistics.model.Driver;
+import org.springframework.data.jpa.repository.JpaRepository;
+public interface DriverRepository extends JpaRepository<Driver, Long> {}

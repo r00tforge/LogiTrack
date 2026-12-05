@@ -1,0 +1,1206 @@
+{
+  "info": {
+    "_postman_id": "b7f3c1a2-6d4e-4a8f-9c1d-2e5f7a9b0c31",
+    "name": "LogiTrack API",
+    "description": "Complete LogiTrack Spring Boot API collection: master data, shipments, tracking events, dashboard, timeline, and negative/business-rule cases. Start the backend on http://localhost:8080 before running. Run the collection top-to-bottom so created IDs flow into later requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "futureDate",
+      "value": ""
+    },
+    {
+      "key": "pastDate",
+      "value": ""
+    },
+    {
+      "key": "eventTime",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "driverId",
+      "value": ""
+    },
+    {
+      "key": "hubId",
+      "value": ""
+    },
+    {
+      "key": "shipmentId",
+      "value": ""
+    },
+    {
+      "key": "trackingNumber",
+      "value": ""
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const d = new Date();",
+          "const iso = (x) => x.toISOString().slice(0, 10);",
+          "pm.collectionVariables.set('today', iso(d));",
+          "const f = new Date(d); f.setDate(f.getDate() + 5);",
+          "pm.collectionVariables.set('futureDate', iso(f));",
+          "const p = new Date(d); p.setDate(p.getDate() - 5);",
+          "pm.collectionVariables.set('pastDate', iso(p));",
+          "pm.collectionVariables.set('eventTime', new Date(d.getTime() - 30 * 60000).toISOString().slice(0, 19));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Customers",
+      "item": [
+        {
+          "name": "Create customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Returns customerId', () => pm.expect(pm.response.json().customerId).to.be.a('number'));",
+                  "pm.collectionVariables.set('customerId', pm.response.json().customerId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUS{{$timestamp}}\",\n  \"name\": \"Postman Customer\",\n  \"phone\": \"9876501234\",\n  \"email\": \"postman.customer@example.com\",\n  \"customerType\": \"BUSINESS\",\n  \"company\": \"Postman Logistics\",\n  \"address\": \"10 API Test Road\",\n  \"city\": \"Bengaluru\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List customers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get customer by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Matches requested id', () => pm.expect(pm.response.json().customerId).to.eql(Number(pm.collectionVariables.get('customerId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{customerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUS{{$timestamp}}\",\n  \"name\": \"Postman Customer Updated\",\n  \"phone\": \"9876501234\",\n  \"email\": \"postman.customer@example.com\",\n  \"customerType\": \"BUSINESS\",\n  \"company\": \"Postman Logistics\",\n  \"address\": \"11 API Test Road\",\n  \"city\": \"Bengaluru\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{customerId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Drivers",
+      "item": [
+        {
+          "name": "Create driver",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('driverId', body.driverId);",
+                  "pm.test('driverId captured', () => pm.expect(pm.collectionVariables.get('driverId')).to.be.ok);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverCode\": \"DRV{{$timestamp}}\",\n  \"fullName\": \"Postman Driver\",\n  \"phone\": \"9876505678\",\n  \"licenceNumber\": \"LIC{{$timestamp}}\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/drivers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "drivers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List drivers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/drivers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "drivers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get driver by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const expected = Number(pm.collectionVariables.get('driverId'));",
+                  "pm.test('driverId matches', () => pm.expect(body.driverId).to.eql(expected));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/drivers/{{driverId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "drivers",
+                "{{driverId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update driver availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Status updated', () => pm.expect(body.availabilityStatus).to.eql('ON_DUTY'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverCode\": \"DRV{{$timestamp}}U\",\n  \"fullName\": \"Postman Driver Updated\",\n  \"phone\": \"9876505678\",\n  \"licenceNumber\": \"LIC{{$timestamp}}U\",\n  \"availabilityStatus\": \"ON_DUTY\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/drivers/{{driverId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "drivers",
+                "{{driverId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Hubs",
+      "item": [
+        {
+          "name": "Create hub",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('hubId', pm.response.json().hubId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hubCode\": \"HUB{{$timestamp}}\",\n  \"hubName\": \"Postman Hub\",\n  \"city\": \"Pune\",\n  \"address\": \"20 API Test Road\",\n  \"contactNumber\": \"8012345678\",\n  \"manager\": \"API Manager\",\n  \"capacity\": 5000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hubs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hubs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List hubs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hubs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hubs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get hub by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hubs/{{hubId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hubs",
+                "{{hubId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update hub",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hubCode\": \"HUB{{$timestamp}}\",\n  \"hubName\": \"Postman Hub Updated\",\n  \"city\": \"Pune\",\n  \"address\": \"21 API Test Road\",\n  \"contactNumber\": \"8012345678\",\n  \"manager\": \"API Manager\",\n  \"capacity\": 6000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hubs/{{hubId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hubs",
+                "{{hubId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Shipments",
+      "item": [
+        {
+          "name": "Create shipment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Starts in REGISTERED', () => pm.expect(pm.response.json().shipmentStatus).to.eql('REGISTERED'));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('shipmentId', body.shipmentId);",
+                  "pm.collectionVariables.set('trackingNumber', body.trackingNumber);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"TRK{{$timestamp}}\",\n  \"customer\": { \"customerId\": {{customerId}} },\n  \"driver\": { \"driverId\": {{driverId}} },\n  \"originHub\": { \"hubId\": {{hubId}} },\n  \"destinationAddress\": \"30 Delivery Street\",\n  \"destinationCity\": \"Mumbai\",\n  \"createdDate\": \"{{today}}\",\n  \"expectedDeliveryDate\": \"{{futureDate}}\",\n  \"weight\": 12.5,\n  \"service\": \"EXPRESS\",\n  \"pieces\": 3,\n  \"notes\": \"Postman smoke shipment\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List shipments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments"
+              ],
+              "query": [
+                {
+                  "key": "trackingNumber",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get shipment by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/{{shipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments",
+                "{{shipmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update shipment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"{{trackingNumber}}\",\n  \"customer\": { \"customerId\": {{customerId}} },\n  \"driver\": { \"driverId\": {{driverId}} },\n  \"originHub\": { \"hubId\": {{hubId}} },\n  \"destinationAddress\": \"31 Delivery Street\",\n  \"destinationCity\": \"Mumbai\",\n  \"createdDate\": \"{{today}}\",\n  \"expectedDeliveryDate\": \"{{futureDate}}\",\n  \"weight\": 13.0,\n  \"service\": \"EXPRESS\",\n  \"pieces\": 3,\n  \"notes\": \"Postman shipment updated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments/{{shipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments",
+                "{{shipmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Has status counts', () => pm.expect(pm.response.json()).to.have.property('statusCounts'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Shipment timeline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Has events array', () => pm.expect(pm.response.json().events).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/{{trackingNumber}}/timeline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments",
+                "{{trackingNumber}}",
+                "timeline"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Tracking events",
+      "item": [
+        {
+          "name": "Create tracking event (PICKED_UP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('eventId', pm.response.json().eventId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment\": { \"shipmentId\": {{shipmentId}} },\n  \"eventStatus\": \"PICKED_UP\",\n  \"hub\": { \"hubId\": {{hubId}} },\n  \"eventDateTime\": \"{{eventTime}}\",\n  \"remarks\": \"Picked up by Postman driver\",\n  \"updatedBy\": \"postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking-events"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List tracking events",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking-events"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get tracking event by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking-events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Correct tracking event with remarks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('edited flag is true', () => pm.expect(pm.response.json().edited).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment\": { \"shipmentId\": {{shipmentId}} },\n  \"eventStatus\": \"PICKED_UP\",\n  \"hub\": { \"hubId\": {{hubId}} },\n  \"eventDateTime\": \"{{eventTime}}\",\n  \"remarks\": \"Corrected pickup timestamp and note\",\n  \"updatedBy\": \"postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking-events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Negative and business-rule cases",
+      "item": [
+        {
+          "name": "Duplicate tracking number -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Clear conflict message', () => pm.expect(pm.response.json().message).to.include('Tracking number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"{{trackingNumber}}\",\n  \"customer\": { \"customerId\": {{customerId}} },\n  \"originHub\": { \"hubId\": {{hubId}} },\n  \"destinationAddress\": \"30 Delivery Street\",\n  \"destinationCity\": \"Mumbai\",\n  \"createdDate\": \"{{today}}\",\n  \"expectedDeliveryDate\": \"{{futureDate}}\",\n  \"weight\": 1.0,\n  \"service\": \"STANDARD\",\n  \"pieces\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Expected date before created date -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"TRKBAD{{$timestamp}}\",\n  \"customer\": { \"customerId\": {{customerId}} },\n  \"originHub\": { \"hubId\": {{hubId}} },\n  \"destinationAddress\": \"30 Delivery Street\",\n  \"destinationCity\": \"Mumbai\",\n  \"createdDate\": \"{{today}}\",\n  \"expectedDeliveryDate\": \"{{pastDate}}\",\n  \"weight\": 1.0,\n  \"service\": \"STANDARD\",\n  \"pieces\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Backwards status transition -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment\": { \"shipmentId\": {{shipmentId}} },\n  \"eventStatus\": \"REGISTERED\",\n  \"hub\": { \"hubId\": {{hubId}} },\n  \"eventDateTime\": \"{{eventTime}}\",\n  \"remarks\": \"Attempting to move backwards\",\n  \"updatedBy\": \"postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking-events"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Retired status DELAYED -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment\": { \"shipmentId\": {{shipmentId}} },\n  \"eventStatus\": \"DELAYED\",\n  \"hub\": { \"hubId\": {{hubId}} },\n  \"eventDateTime\": \"{{eventTime}}\",\n  \"remarks\": \"Retired status must be rejected\",\n  \"updatedBy\": \"postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking-events"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Correction without remarks -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment\": { \"shipmentId\": {{shipmentId}} },\n  \"eventStatus\": \"PICKED_UP\",\n  \"hub\": { \"hubId\": {{hubId}} },\n  \"eventDateTime\": \"{{eventTime}}\",\n  \"remarks\": \"\",\n  \"updatedBy\": \"postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking-events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Missing customer name -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Field errors returned', () => pm.expect(pm.response.json()).to.have.property('errors'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUSBAD{{$timestamp}}\",\n  \"name\": \"\",\n  \"phone\": \"9876501234\",\n  \"email\": \"bad@example.com\",\n  \"customerType\": \"INDIVIDUAL\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete customer linked to shipment -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Clear guard message', () => pm.expect(pm.response.json().message).to.include('shipments'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{customerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete driver assigned to shipment -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('driverId present', () => pm.expect(String(pm.collectionVariables.get('driverId'))).to.not.eql(''));",
+                  "pm.test('driverId not null', () => pm.expect(String(pm.collectionVariables.get('driverId'))).to.not.eql('null'));",
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/drivers/{{driverId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "drivers",
+                "{{driverId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete hub linked to shipment -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hubs/{{hubId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hubs",
+                "{{hubId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete shipment with tracking history -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/{{shipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments",
+                "{{shipmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unknown shipment -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

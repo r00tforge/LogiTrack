@@ -1,0 +1,53 @@
+﻿+------------------------+
+| Tables_in_logistics_db |
++------------------------+
+| customer               |
+| driver                 |
+| hub                    |
+| shipment               |
+| tracking_event         |
++------------------------+
++-------------+------------------+-------------+-----------+---------------+----------------------------------------+------------------+--------------+------------------------+------------------+--------+----------+--------+---------------------------------------------------+---------------------+
+| shipment_id | tracking_number  | customer_id | driver_id | origin_hub_id | destination_address                    | destination_city | created_date | expected_delivery_date | shipment_status  | weight | service  | pieces | notes                                             | updated_at          |
++-------------+------------------+-------------+-----------+---------------+----------------------------------------+------------------+--------------+------------------------+------------------+--------+----------+--------+---------------------------------------------------+---------------------+
+|           1 | TRK1001          |           1 |         1 |             1 | 12 MG Road                             | Chennai          | 2026-12-01   | 2026-12-07             | IN_TRANSIT       |  12.50 | EXPRESS  |      3 | Handle as fragile. Priority retail replenishment. | 2026-12-05 15:28:55 |
+|           2 | TRK1002          |           2 |      NULL |             1 | 45 Park Street                         | Mumbai           | 2026-12-05   | 2026-12-12             | REGISTERED       |   3.20 | STANDARD |      1 | Awaiting pickup.                                  | 2026-12-05 15:28:55 |
+|           3 | TRK1003          |           1 |         2 |             1 | 8 Industrial Layout                    | Hyderabad        | 2026-11-25   | 2026-12-03             | OUT_FOR_DELIVERY |   8.00 | STANDARD |      2 | Overdue sample: delivery missed expected date.    | 2026-12-05 15:28:55 |
+|           4 | TRK1796465123384 |           1 |         1 |             1 | Plot 9, Hinjewadi Phase 2, Pune 411057 | Pune Updated     | 2026-12-05   | 2026-12-12             | REGISTERED       |  15.50 | EXPRESS  |      2 | Playwright capture shipment - real run            | 2026-12-05 10:12:07 |
+|           5 | SMKTRK154440     |           6 |         3 |             3 | 3 Test Road                            | Mumbai           | 2026-12-05   | 2026-12-10             | IN_TRANSIT       |   2.50 | EXPRESS  |      2 | Smoke test shipment                               | 2026-12-05 10:14:42 |
+|           6 | TRK1796466838739 |           2 |         2 |             2 | 22 Avinashi Road, Coimbatore 641014    | Coimbatore       | 2026-12-05   | 2026-12-10             | IN_TRANSIT       |   5.00 | STANDARD |      1 | Timeline screenshot shipment - real run           | 2026-12-05 10:36:36 |
++-------------+------------------+-------------+-----------+---------------+----------------------------------------+------------------+--------------+------------------------+------------------+--------+----------+--------+---------------------------------------------------+---------------------+
+*************************** 1. row ***************************
+       Table: shipment
+Create Table: CREATE TABLE `shipment` (
+  `shipment_id` bigint NOT NULL AUTO_INCREMENT,
+  `tracking_number` varchar(30) NOT NULL,
+  `customer_id` bigint NOT NULL,
+  `driver_id` bigint DEFAULT NULL,
+  `origin_hub_id` bigint NOT NULL,
+  `destination_address` varchar(255) NOT NULL,
+  `destination_city` varchar(60) NOT NULL,
+  `created_date` date NOT NULL,
+  `expected_delivery_date` date NOT NULL,
+  `shipment_status` varchar(20) NOT NULL,
+  `weight` decimal(10,2) NOT NULL,
+  `service` varchar(20) DEFAULT 'STANDARD',
+  `pieces` int DEFAULT '1',
+  `notes` varchar(500) DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`shipment_id`),
+  UNIQUE KEY `tracking_number` (`tracking_number`),
+  KEY `fk_shipment_customer` (`customer_id`),
+  KEY `fk_shipment_driver` (`driver_id`),
+  KEY `fk_shipment_hub` (`origin_hub_id`),
+  KEY `idx_shipment_status` (`shipment_status`),
+  KEY `idx_shipment_created` (`created_date`),
+  CONSTRAINT `fk_shipment_customer` FOREIGN KEY (`customer_id`) REFERENCES `customer` (`customer_id`),
+  CONSTRAINT `fk_shipment_driver` FOREIGN KEY (`driver_id`) REFERENCES `driver` (`driver_id`),
+  CONSTRAINT `fk_shipment_hub` FOREIGN KEY (`origin_hub_id`) REFERENCES `hub` (`hub_id`),
+  CONSTRAINT `chk_shipment_dates` CHECK ((`expected_delivery_date` >= `created_date`)),
+  CONSTRAINT `chk_shipment_pieces` CHECK (((`pieces` is null) or (`pieces` >= 1))),
+  CONSTRAINT `chk_shipment_service` CHECK (((`service` is null) or (`service` in (_cp850'EXPRESS',_cp850'STANDARD',_cp850'FREIGHT')))),
+  CONSTRAINT `chk_shipment_status` CHECK ((`shipment_status` in (_cp850'REGISTERED',_cp850'PICKED_UP',_cp850'IN_TRANSIT',_cp850'OUT_FOR_DELIVERY',_cp850'DELIVERED'))),
+  CONSTRAINT `chk_shipment_weight` CHECK ((`weight` >= 0.01))
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci

@@ -1,0 +1,28 @@
+<div class="app" [class.collapsed]="layout.collapsed()" [class.mobile-open]="layout.mobileOpen()">
+  <app-sidebar />
+
+  @if (layout.mobileOpen()) {
+    <div class="sidebar-scrim" (click)="layout.closeMobile()"></div>
+  }
+
+  <div class="main">
+    <app-topbar />
+
+    <main class="content">
+      <router-outlet />
+    </main>
+
+    <footer class="main-footer">
+      <span>© {{ year }} LogiTrack · Logistics operations console</span>
+      <span class="flex items-center gap-2">
+        <span>Angular 21</span>
+        <span class="sep"></span>
+        <span>Spring Boot + MySQL</span>
+        <span class="sep"></span>
+        <span>v1.0</span>
+      </span>
+    </footer>
+  </div>
+</div>
+
+<app-toast-container />

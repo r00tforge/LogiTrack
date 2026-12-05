@@ -1,0 +1,14 @@
+﻿node_modules/
+frontend/dist/
+frontend/.angular/
+backend/target/
+.idea/
+.vscode/
+*.env
+.env
+.env.*
+!.env.example
+
+evidence/capture/node_modules/
+evidence/capture/test-results/
+evidence/capture/playwright-report/

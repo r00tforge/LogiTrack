@@ -1,0 +1,57 @@
+﻿=== SHOW TABLES ===
+Tables_in_logistics_db
+customer
+driver
+hub
+shipment
+tracking_event
+
+=== DESCRIBE shipment ===
+Field	Type	Null	Key	Default	Extra
+shipment_id	bigint	NO	PRI	NULL	auto_increment
+tracking_number	varchar(30)	NO	UNI	NULL	
+customer_id	bigint	NO	MUL	NULL	
+driver_id	bigint	YES	MUL	NULL	
+origin_hub_id	bigint	NO	MUL	NULL	
+destination_address	varchar(255)	NO		NULL	
+destination_city	varchar(60)	NO		NULL	
+created_date	date	NO	MUL	NULL	
+expected_delivery_date	date	NO		NULL	
+shipment_status	varchar(20)	NO	MUL	NULL	
+weight	decimal(10,2)	NO		NULL	
+service	varchar(20)	YES		STANDARD	
+pieces	int	YES		1	
+notes	varchar(500)	YES		NULL	
+updated_at	datetime	YES		NULL	
+
+=== SELECT * FROM customer ===
+customer_id	customer_code	name	phone	email	customer_type	company	address	city	created_at
+1	CUS001	Asha Traders	9876543210	asha@example.com	BUSINESS	Asha Traders Pvt Ltd	12 MG Road	Bengaluru	2026-12-05 15:28:55
+2	CUS002	Ravi Kumar	9123456780	ravi@example.com	INDIVIDUAL	NULL	45 Park Street	Chennai	2026-12-05 15:28:55
+
+=== SELECT * FROM shipment ===
+shipment_id	tracking_number	customer_id	driver_id	origin_hub_id	destination_address	destination_city	created_date	expected_delivery_date	shipment_status	weight	service	pieces	notes	updated_at
+1	TRK1001	1	1	1	12 MG Road	Chennai	2026-12-01	2026-12-07	IN_TRANSIT	12.50	EXPRESS	3	Handle as fragile. Priority retail replenishment.	2026-12-05 15:28:55
+2	TRK1002	2	NULL	1	45 Park Street	Mumbai	2026-12-05	2026-12-12	REGISTERED	3.20	STANDARD	1	Awaiting pickup.	2026-12-05 15:28:55
+3	TRK1003	1	2	1	8 Industrial Layout	Hyderabad	2026-11-25	2026-12-03	OUT_FOR_DELIVERY	8.00	STANDARD	2	Overdue sample: delivery missed expected date.	2026-12-05 15:28:55
+4	TRK1796465123384	1	1	1	Plot 9, Hinjewadi Phase 2, Pune 411057	Pune Updated	2026-12-05	2026-12-12	REGISTERED	15.50	EXPRESS	2	Playwright capture shipment - real run	2026-12-05 10:12:07
+
+=== SELECT * FROM tracking_event ===
+event_id	shipment_id	event_date_time	event_status	hub_id	remarks	updated_by	edited
+1	1	2026-12-01 15:28:55.000000	REGISTERED	1	Shipment registered	dispatch1	0
+2	1	2026-12-02 15:28:55.000000	PICKED_UP	1	Picked up by driver	hub1	0
+3	1	2026-12-03 15:28:55.000000	IN_TRANSIT	NULL	Departed Bengaluru hub	hub1	0
+4	2	2026-12-05 15:28:55.000000	REGISTERED	1	Shipment registered	dispatch1	0
+5	3	2026-11-25 15:28:55.000000	REGISTERED	1	Shipment registered	dispatch1	0
+6	3	2026-11-26 15:28:55.000000	PICKED_UP	1	Picked up by driver	hub1	0
+7	3	2026-12-01 15:28:55.000000	IN_TRANSIT	NULL	Departed origin hub	hub1	0
+8	3	2026-12-02 15:28:55.000000	OUT_FOR_DELIVERY	2	Out for delivery but delayed	hub2	0
+
+=== FOREIGN KEYS (information_schema) ===
+TABLE_NAME	COLUMN_NAME	CONSTRAINT_NAME	REFERENCED_TABLE_NAME	REFERENCED_COLUMN_NAME
+driver	hub_id	fk_driver_hub	hub	hub_id
+shipment	customer_id	fk_shipment_customer	customer	customer_id
+shipment	driver_id	fk_shipment_driver	driver	driver_id
+shipment	origin_hub_id	fk_shipment_hub	hub	hub_id
+tracking_event	hub_id	fk_event_hub	hub	hub_id
+tracking_event	shipment_id	fk_event_shipment	shipment	shipment_id
