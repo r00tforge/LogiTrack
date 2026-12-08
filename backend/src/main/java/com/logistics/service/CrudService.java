@@ -21,7 +21,7 @@ public abstract class CrudService<T> {
     }
     public T update(Long id, T in) {
         T ex = get(id);
-        BeanUtils.copyProperties(in, ex, idField);
+        BeanUtils.copyProperties(in, ex, idField, "createdAt");
         return repo.saveAndFlush(ex);
     }
     public void delete(Long id) { repo.delete(get(id)); repo.flush(); }

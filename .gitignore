@@ -12,3 +12,4 @@ backend/target/
 evidence/capture/node_modules/
 evidence/capture/test-results/
 evidence/capture/playwright-report/
+*.zip 

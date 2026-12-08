@@ -4,6 +4,14 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DashboardStats, Shipment, TrackingEvent } from '../models';
 
+export interface PincodeInfo {
+  pincode: string;
+  city: string;
+  state: string;
+  postOffices: string[];
+  source: string;
+}
+
 export type QueryParams = Record<string, string | number | boolean | null | undefined>;
 
 /**
@@ -43,6 +51,11 @@ export class ApiService {
     return this.http.get<{ shipment: Shipment; events: TrackingEvent[] }>(
       `${this.baseUrl}/shipments/${encodeURIComponent(trackingNumber)}/timeline`,
     );
+  }
+
+  /** Additional feature: PIN code lookup through the backend (India Post API). */
+  pincode(pin: string): Observable<PincodeInfo> {
+    return this.http.get<PincodeInfo>(`${this.baseUrl}/pincode/${encodeURIComponent(pin)}`);
   }
 
   private toParams(params: QueryParams): HttpParams {

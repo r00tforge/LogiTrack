@@ -193,6 +193,31 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
             <div class="card">
               <div class="card-head">
                 <div>
+                  <div class="card-title"><app-icon name="scan-line" [size]="17" />Shipment QR code</div>
+                  <div class="card-sub">Scan to open this tracking page (QR Server API).</div>
+                </div>
+              </div>
+              <div class="card-body" style="display: flex; align-items: center; gap: 16px">
+                <img
+                  [src]="qrUrl(t.shipment.trackingNumber)"
+                  width="132"
+                  height="132"
+                  [alt]="'QR code for ' + t.shipment.trackingNumber"
+                  style="border-radius: 8px; border: 1px solid var(--border, #e5e7eb); background: #fff"
+                />
+                <div>
+                  <strong class="mono">{{ t.shipment.trackingNumber }}</strong>
+                  <p class="xs muted" style="margin: 6px 0 10px">Print it on the parcel label so hub staff can scan straight to the timeline.</p>
+                  <a class="btn btn-secondary btn-sm" [href]="qrUrl(t.shipment.trackingNumber, 600)" target="_blank" rel="noopener">
+                    <app-icon name="scan-line" [size]="14" />Open printable QR
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
                   <div class="card-title"><app-icon name="shield-check" [size]="17" />Tracking integrity</div>
                   <div class="card-sub">Milestones are data-driven, not GPS-based.</div>
                 </div>
@@ -290,6 +315,12 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
 })
 export class TrackingPage {
   private readonly shipmentService = inject(ShipmentService);
+
+  // Additional feature: QR code for the tracking page (QR Server API).
+  qrUrl(trackingNumber: string, size = 264): string {
+    const target = `${window.location.origin}/tracking/${encodeURIComponent(trackingNumber)}`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encodeURIComponent(target)}`;
+  }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);

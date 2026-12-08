@@ -41,7 +41,7 @@ public class Driver {
     @JoinColumn(name = "hub_id")
     private Hub hub;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist

@@ -61,6 +61,10 @@ public class DataSeeder implements CommandLineRunner {
             "8 Industrial Layout", "Hyderabad", today.minusDays(10), today.minusDays(2),
             "OUT_FOR_DELIVERY", new BigDecimal("8.00"), "STANDARD", 2,
             "Overdue sample: delivery missed expected date.");
+        Shipment delivered = shipment("TRK1004", ravi, manoj, chennai,
+            "45 Park Street", "Chennai", today.minusDays(6), today.minusDays(1),
+            "DELIVERED", new BigDecimal("5.75"), "EXPRESS", 1,
+            "Delivered sample: full milestone history.");
 
         event(inTransit, "REGISTERED", bengaluru, LocalDateTime.now().minusDays(4).withHour(9).withMinute(0),
             "Shipment registered", "dispatch1");
@@ -78,6 +82,16 @@ public class DataSeeder implements CommandLineRunner {
             "Departed origin hub", "hub1");
         event(overdue, "OUT_FOR_DELIVERY", chennai, LocalDateTime.now().minusDays(3).withHour(9).withMinute(30),
             "Out for delivery but delayed", "hub2");
+        event(delivered, "REGISTERED", chennai, LocalDateTime.now().minusDays(6).withHour(9).withMinute(0),
+            "Shipment registered", "dispatch1");
+        event(delivered, "PICKED_UP", chennai, LocalDateTime.now().minusDays(5).withHour(10).withMinute(15),
+            "Picked up by driver", "hub2");
+        event(delivered, "IN_TRANSIT", null, LocalDateTime.now().minusDays(4).withHour(13).withMinute(0),
+            "In transit to destination city", "hub2");
+        event(delivered, "OUT_FOR_DELIVERY", chennai, LocalDateTime.now().minusDays(2).withHour(8).withMinute(45),
+            "Out for delivery", "hub2");
+        event(delivered, "DELIVERED", null, LocalDateTime.now().minusDays(2).withHour(14).withMinute(20),
+            "Delivered and signed by recipient", "driver1");
     }
 
     private Hub hub(String code, String name, String city, String address, String contact,

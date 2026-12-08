@@ -1,79 +1,79 @@
-﻿# ER Diagram — LogiTrack
+# ER Diagram — LogiTrack
 
 This diagram reflects the **five required entities** and the actual MySQL schema in `database/schema.sql` / the JPA models.
 
 ```mermaid
 erDiagram
-    CUSTOMER ||--o{ SHIPMENT : "places"
-    DRIVER   ||--o{ SHIPMENT : "assigned to"
-    HUB      ||--o{ SHIPMENT : "origin hub"
-    SHIPMENT ||--o{ TRACKING_EVENT : "has"
-    HUB      ||--o{ TRACKING_EVENT : "occurs at"
-    HUB      ||--o{ DRIVER : "base hub (optional)"
+    CUSTOMER ||--o{ SHIPMENT : "places (mandatory)"
+    HUB      ||--o{ SHIPMENT : "origin hub (mandatory)"
+    DRIVER   |o--o{ SHIPMENT : "assigned to (optional)"
+    SHIPMENT ||--o{ TRACKING_EVENT : "has (mandatory)"
+    HUB      |o--o{ TRACKING_EVENT : "occurs at (optional)"
+    HUB      |o--o{ DRIVER : "base hub (optional)"
 
     CUSTOMER {
-        BIGINT customer_id PK
-        VARCHAR(20) customer_code UK
-        VARCHAR(80) name
-        VARCHAR(20) phone
-        VARCHAR(120) email
-        VARCHAR(20) customer_type
-        VARCHAR(120) company "nullable, approved addition"
-        VARCHAR(220) address "nullable, approved addition"
-        VARCHAR(80) city "nullable, approved addition"
-        DATETIME created_at "nullable, approved addition"
-    }
-
-    DRIVER {
-        BIGINT driver_id PK
-        VARCHAR(20) driver_code UK
-        VARCHAR(80) full_name
-        VARCHAR(20) phone
-        VARCHAR(30) licence_number UK
-        VARCHAR(20) availability_status
-        BIGINT hub_id FK "nullable -> HUB"
-        DATETIME created_at "nullable, approved addition"
+        BIGINT customer_id PK "PK"
+        VARCHAR(20) customer_code UK "UK, NOT NULL"
+        VARCHAR(100) name "NOT NULL"
+        VARCHAR(15) phone "NOT NULL"
+        VARCHAR(150) email "NOT NULL"
+        VARCHAR(20) customer_type "NOT NULL, CHECK"
+        VARCHAR(100) company "NULL; addition beyond suggested fields"
+        VARCHAR(255) address "NULL; addition beyond suggested fields"
+        VARCHAR(60) city "NULL; addition beyond suggested fields"
+        DATETIME created_at "NULL; addition beyond suggested fields"
     }
 
     HUB {
-        BIGINT hub_id PK
-        VARCHAR(20) hub_code UK
-        VARCHAR(100) hub_name
-        VARCHAR(80) city
-        VARCHAR(220) address
-        VARCHAR(20) contact_number
-        VARCHAR(80) manager "nullable, approved addition"
-        INT capacity "nullable, approved addition"
-        DATETIME created_at "nullable, approved addition"
+        BIGINT hub_id PK "PK"
+        VARCHAR(20) hub_code UK "UK, NOT NULL"
+        VARCHAR(100) hub_name "NOT NULL"
+        VARCHAR(60) city "NOT NULL"
+        VARCHAR(255) address "NOT NULL"
+        VARCHAR(15) contact_number "NOT NULL"
+        VARCHAR(100) manager "NULL; addition beyond suggested fields"
+        INT capacity "NULL, CHECK ≥ 1; addition beyond suggested fields"
+        DATETIME created_at "NULL; addition beyond suggested fields"
+    }
+
+    DRIVER {
+        BIGINT driver_id PK "PK"
+        VARCHAR(20) driver_code UK "UK, NOT NULL"
+        VARCHAR(100) full_name "NOT NULL"
+        VARCHAR(15) phone "NOT NULL"
+        VARCHAR(30) licence_number UK "UK, NOT NULL"
+        VARCHAR(20) availability_status "NOT NULL, CHECK"
+        BIGINT hub_id FK "FK → HUB, NULL; addition beyond suggested fields"
+        DATETIME created_at "NULL; addition beyond suggested fields"
     }
 
     SHIPMENT {
-        BIGINT shipment_id PK
-        VARCHAR(30) tracking_number UK
-        BIGINT customer_id FK "NOT NULL -> CUSTOMER"
-        BIGINT driver_id FK "nullable -> DRIVER"
-        BIGINT origin_hub_id FK "NOT NULL -> HUB"
-        VARCHAR(220) destination_address
-        VARCHAR(80) destination_city
-        DATE created_date
-        DATE expected_delivery_date
-        VARCHAR(20) shipment_status
-        DECIMAL(10_2) weight
-        VARCHAR(20) service "nullable, approved addition"
-        INT pieces "nullable, approved addition"
-        VARCHAR(500) notes "nullable, approved addition"
-        DATETIME updated_at "nullable, approved addition"
+        BIGINT shipment_id PK "PK"
+        VARCHAR(30) tracking_number UK "UK, NOT NULL"
+        BIGINT customer_id FK "FK → CUSTOMER, NOT NULL"
+        BIGINT driver_id FK "FK → DRIVER, NULL"
+        BIGINT origin_hub_id FK "FK → HUB, NOT NULL"
+        VARCHAR(255) destination_address "NOT NULL"
+        VARCHAR(60) destination_city "NOT NULL"
+        DATE created_date "NOT NULL"
+        DATE expected_delivery_date "NOT NULL, ≥ created"
+        VARCHAR(20) shipment_status "NOT NULL, CHECK"
+        DECIMAL(10_2) weight "NOT NULL"
+        VARCHAR(20) service "NULL; addition beyond suggested fields"
+        INT pieces "NULL; addition beyond suggested fields"
+        VARCHAR(500) notes "NULL; addition beyond suggested fields"
+        DATETIME updated_at "NULL; addition beyond suggested fields"
     }
 
     TRACKING_EVENT {
-        BIGINT event_id PK
-        BIGINT shipment_id FK "NOT NULL -> SHIPMENT"
-        DATETIME event_date_time
-        VARCHAR(20) event_status
-        BIGINT hub_id FK "nullable -> HUB"
-        VARCHAR(300) remarks
-        VARCHAR(80) updated_by
-        BOOLEAN edited "default false, approved addition"
+        BIGINT event_id PK "PK"
+        BIGINT shipment_id FK "FK → SHIPMENT, NOT NULL"
+        DATETIME(6) event_date_time "NOT NULL"
+        VARCHAR(20) event_status "NOT NULL, CHECK"
+        BIGINT hub_id FK "FK → HUB, NULL"
+        VARCHAR(255) remarks "NULL"
+        VARCHAR(60) updated_by "NOT NULL"
+        BOOLEAN edited "NOT NULL, default FALSE; addition beyond suggested fields"
     }
 ```
 

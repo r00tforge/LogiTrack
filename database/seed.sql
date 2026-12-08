@@ -1,4 +1,4 @@
-﻿-- Optional sample data for screenshots / manual testing.
+-- Optional sample data for screenshots / manual testing.
 -- The Spring Boot DataSeeder also inserts this baseline when the database is empty.
 -- Safe to run more than once: unique business keys prevent duplicates.
 
@@ -105,3 +105,28 @@ SELECT s.shipment_id, DATE_SUB(NOW(), INTERVAL 3 DAY), 'OUT_FOR_DELIVERY', h.hub
 FROM shipment s, hub h
 WHERE s.tracking_number = 'TRK1003' AND h.hub_code = 'HUB002'
 ON DUPLICATE KEY UPDATE remarks = VALUES(remarks);
+
+-- Delivered scenario: shipment with the full milestone history REGISTERED -> DELIVERED.
+INSERT INTO shipment (
+  tracking_number, customer_id, driver_id, origin_hub_id, destination_address, destination_city,
+  created_date, expected_delivery_date, shipment_status, weight, service, pieces, notes, updated_at
+)
+SELECT 'TRK1004', c.customer_id, d.driver_id, h.hub_id,
+       '45 Park Street', 'Chennai', DATE_SUB(CURDATE(), INTERVAL 6 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY),
+       'DELIVERED', 5.75, 'EXPRESS', 1, 'Delivered sample: full milestone history.', NOW()
+FROM customer c, driver d, hub h
+WHERE c.customer_code = 'CUS002' AND d.driver_code = 'DRV001' AND h.hub_code = 'HUB002'
+ON DUPLICATE KEY UPDATE shipment_status = VALUES(shipment_status), updated_at = NOW();
+
+INSERT INTO tracking_event (shipment_id, event_date_time, event_status, hub_id, remarks, updated_by, edited)
+SELECT s.shipment_id, e.at, e.st, e.hub, e.rem, e.by_user, FALSE
+FROM shipment s
+JOIN (
+  SELECT DATE_SUB(NOW(), INTERVAL 6 DAY) AS at, 'REGISTERED' AS st, (SELECT hub_id FROM hub WHERE hub_code='HUB002') AS hub, 'Shipment registered' AS rem, 'dispatch1' AS by_user
+  UNION ALL SELECT DATE_SUB(NOW(), INTERVAL 5 DAY), 'PICKED_UP', (SELECT hub_id FROM hub WHERE hub_code='HUB002'), 'Picked up by driver', 'hub2'
+  UNION ALL SELECT DATE_SUB(NOW(), INTERVAL 4 DAY), 'IN_TRANSIT', NULL, 'In transit to destination city', 'hub2'
+  UNION ALL SELECT DATE_SUB(NOW(), INTERVAL 50 HOUR), 'OUT_FOR_DELIVERY', (SELECT hub_id FROM hub WHERE hub_code='HUB002'), 'Out for delivery', 'hub2'
+  UNION ALL SELECT DATE_SUB(NOW(), INTERVAL 44 HOUR), 'DELIVERED', NULL, 'Delivered and signed by recipient', 'driver1'
+) e
+WHERE s.tracking_number = 'TRK1004'
+  AND NOT EXISTS (SELECT 1 FROM tracking_event t WHERE t.shipment_id = s.shipment_id);

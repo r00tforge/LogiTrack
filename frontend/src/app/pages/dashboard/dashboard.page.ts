@@ -102,8 +102,7 @@ const OVERDUE_COLUMNS: TableColumn[] = [
             [value]="s.total"
             icon="package"
             tone="indigo"
-            delta="12.4%"
-            hint="Across all six regional hubs"
+            hint="All registered shipments"
             [progress]="100"
             link="/shipments"
           />
@@ -112,7 +111,6 @@ const OVERDUE_COLUMNS: TableColumn[] = [
             [value]="s.inTransit + s.outForDelivery"
             icon="truck"
             tone="cyan"
-            delta="8.1%"
             hint="Moving through the network now"
             [progress]="percent(s.inTransit + s.outForDelivery)"
             link="/shipments"
@@ -123,7 +121,6 @@ const OVERDUE_COLUMNS: TableColumn[] = [
             [value]="s.delivered"
             icon="circle-check"
             tone="green"
-            delta="18.6%"
             [hint]="deliveryRate() + '% completion rate'"
             [progress]="deliveryRate()"
             link="/shipments"
@@ -262,9 +259,9 @@ const OVERDUE_COLUMNS: TableColumn[] = [
               <div class="card-head">
                 <div>
                   <div class="card-title"><app-icon name="wand-sparkles" [size]="17" />Operational insights</div>
-                  <div class="card-sub">Simulated recommendations from the current dataset.</div>
+                  <div class="card-sub">Rule-based suggestions computed from live shipment data.</div>
                 </div>
-                <span class="chip accent">Simulated</span>
+                <span class="chip accent">Rule-based</span>
               </div>
               <div class="card-body">
                 @for (insight of insights(); track insight.title) {
@@ -380,7 +377,9 @@ export class DashboardPage {
         icon: 'circle-check',
         tone: 'green',
         title: `${this.deliveryRate()}% of shipments delivered`,
-        message: 'Delivery completion is healthy. Keep recording events at every hand-off for clean proof of delivery.',
+        message: this.deliveryRate() >= 50
+          ? 'Delivery completion is healthy. Keep recording events at every hand-off for clean proof of delivery.'
+          : 'Most shipments are still open. Record events at every hand-off so the status stays accurate.',
       });
     }
     return list.slice(0, 3);

@@ -45,7 +45,7 @@ public class Hub {
     @Column
     private Integer capacity;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist

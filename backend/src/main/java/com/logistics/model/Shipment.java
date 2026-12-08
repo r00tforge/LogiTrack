@@ -53,8 +53,8 @@ public class Shipment {
     private String shipmentStatus;
 
     @NotNull
-    @DecimalMin(value = "0.01", message = "Weight must be at least 0.01")
-    @DecimalMax("99999.99")
+    @DecimalMin(value = "0.1", message = "Weight must be between 0.1 and 5000 kg")
+    @DecimalMax(value = "5000", message = "Weight must be between 0.1 and 5000 kg")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal weight;
 

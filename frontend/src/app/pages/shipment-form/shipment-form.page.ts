@@ -22,7 +22,7 @@ import {
   ShipmentView,
 } from '../../core/models';
 import { CustomerService } from '../../core/services/customer.service';
-import { errorMessage } from '../../core/services/api.service';
+import { ApiService, PincodeInfo, errorMessage } from '../../core/services/api.service';
 import { DriverService } from '../../core/services/driver.service';
 import { HubService } from '../../core/services/hub.service';
 import { ShipmentService as ShipmentDataService } from '../../core/services/shipment.service';
@@ -181,6 +181,34 @@ function dateOrderValidator(group: AbstractControl): ValidationErrors | null {
                         </option>
                       }
                     </select>
+                  </app-field>
+
+                  <app-field
+                    label="Destination PIN code"
+                    [error]="pinError()"
+                    hint="Optional. Enter a 6-digit Indian PIN code to auto-fill the city (India Post API)."
+                  >
+                    <div class="input-group">
+                      <app-icon name="map-pin" [size]="16" />
+                      <input
+                        class="input"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="6"
+                        placeholder="e.g. 400013"
+                        autocomplete="off"
+                        [value]="pin()"
+                        (input)="onPinInput($any($event.target).value)"
+                      />
+                    </div>
+                    @if (pinLoading()) {
+                      <span class="xs muted">Looking up PIN code…</span>
+                    }
+                    @if (pinInfo(); as info) {
+                      <span class="xs" style="color: #15803d">
+                        ✓ {{ info.city }}, {{ info.state }} · {{ info.postOffices.length }} post office(s), e.g. {{ info.postOffices[0] }}
+                      </span>
+                    }
                   </app-field>
 
                   <app-field label="Destination city" [required]="true" [error]="fieldError('destinationCity')">
@@ -367,6 +395,13 @@ export class ShipmentFormPage {
   private readonly driverService = inject(DriverService);
   private readonly shipmentService = inject(ShipmentDataService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly api = inject(ApiService);
+
+  // Additional feature: PIN code auto-fill (Spring Boot -> India Post API).
+  readonly pin = signal('');
+  readonly pinInfo = signal<PincodeInfo | null>(null);
+  readonly pinLoading = signal(false);
+  readonly pinError = signal('');
 
   readonly services = ['EXPRESS', 'STANDARD', 'FREIGHT'] as const;
   readonly serviceMeta = SERVICE_META;
@@ -403,6 +438,39 @@ export class ShipmentFormPage {
   );
 
   readonly formValue = signal(this.form.getRawValue());
+
+  onPinInput(raw: string): void {
+    const pin = (raw ?? '').replace(/\D/g, '').slice(0, 6);
+    this.pin.set(pin);
+    this.pinInfo.set(null);
+    this.pinError.set('');
+    if (pin.length < 6) return;
+    if (!/^[1-9][0-9]{5}$/.test(pin)) {
+      this.pinError.set('PIN code must be 6 digits and cannot start with 0.');
+      return;
+    }
+    this.pinLoading.set(true);
+    this.api
+      .pincode(pin)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (info) => {
+          this.pinLoading.set(false);
+          if (this.pin() !== pin) return;
+          this.pinInfo.set(info);
+          this.form.controls.destinationCity.setValue(info.city);
+          this.form.controls.destinationCity.markAsDirty();
+          const address = this.form.controls.destinationAddress.value ?? '';
+          if (address && !address.includes(pin)) {
+            this.form.controls.destinationAddress.setValue(`${address.trim()} ${pin}`.slice(0, 220));
+          }
+        },
+        error: (err) => {
+          this.pinLoading.set(false);
+          this.pinError.set(errorMessage(err));
+        },
+      });
+  }
 
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {

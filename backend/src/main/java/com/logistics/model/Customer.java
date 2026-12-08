@@ -50,7 +50,7 @@ public class Customer {
     @Column(length = 60)
     private String city;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
